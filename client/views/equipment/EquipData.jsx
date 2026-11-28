@@ -36,6 +36,7 @@ const EquipData = ({
       maintainData={maintainData}
       app={app}
       users={users}
+      user={user}
       liveUsers={liveUsers}
       isRO={isRO}
       isDebug={isDebug}

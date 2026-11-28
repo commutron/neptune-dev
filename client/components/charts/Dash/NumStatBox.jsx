@@ -7,11 +7,13 @@ const NumStatBox = ({
   
   const sty = {
     color: textColour || 'black',
-    "--kpiColor": borderColour
+    "--kpiColor": borderColour,
+    lineHeight: '1.1',
+    minHeight: fontSize ? 'unset' : 'inherit'
   };
   
   const tSty = {
-    fontSize: fontSize || 'inherit'
+    fontSize: fontSize || 'inherit',
   };
   
   const lSty = {
@@ -23,7 +25,7 @@ const NumStatBox = ({
   
   return(
     <div style={sty} className='dashNumBox noCopy cap' title={title}>
-      <div>
+      <div style={{display:'flex',placeContent: 'center'}}>
         <span className='numFont' style={tSty}>{number}</span> 
       </div>
       <p style={lSty} className='centreText cap'>{name}</p>

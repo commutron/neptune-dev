@@ -1,4 +1,4 @@
-import React, { useState, Fragment } from 'react';
+import React, { useState, useEffect, Fragment } from 'react';
 import { toast } from 'react-toastify';
 import ModelInline from '/client/layouts/Models/ModelInline';
 import ModelNative, { OpenModelNative } from '/client/layouts/Models/ModelNative';
@@ -34,7 +34,7 @@ const ServiceDock = ({ maintData, serve
 		}
   };
   
-  function doCheck(task, state, index) {
+  function doCheck(task, state, pass, index) {
     setWork(index);
     if(!state || state === 'false') {
   		Meteor.apply('serveNotCheck', [ maintData._id, task ],
@@ -50,13 +50,13 @@ const ServiceDock = ({ maintData, serve
           return false;
         }
       });
-  		Meteor.apply('serveCheck', [ maintData._id, task, isDone ],
+  		Meteor.apply('serveCheck', [ maintData._id, task, isDone, pass ],
   		{wait: true},
   		(err)=> cllbk(err)
   		);
     }
 	}
-	function doSkip(task, state, index) {
+	function doSkip(task, state, main, index) {
 	  setWork(index);
     if(!state || state === 'false') {
   		Meteor.apply('serveNotCheck', [ maintData._id, task ],
@@ -72,7 +72,7 @@ const ServiceDock = ({ maintData, serve
           return false;
         }
       });
-  		Meteor.apply('serveCheck', [ maintData._id, task, isDone ],
+  		Meteor.apply('serveSkipCheck', [ maintData._id, task, isDone, main ],
   		{wait: true},
   		(err)=> cllbk(err)
   		);
@@ -87,6 +87,8 @@ const ServiceDock = ({ maintData, serve
 			}
 		});
 	}
+	
+	console.log(maintData.checklist);
   
   return(
     <Fragment>
@@ -110,29 +112,6 @@ const ServiceDock = ({ maintData, serve
           <span><n-num>{serve.qtTime || 0}</n-num> Minutes Quoted</span>
         </div>
         {/*<div>{serve.qtTime && <CountDownNum dur={serve.qtTime * 60} peers={1} />} Remaining</div>*/}
-      </div>
-      
-      <div className='fakeFielset centreText'>
-        <label htmlFor='rangeTick' className=''>
-        <input
-          type='range'
-          id='rangeTick'
-          className='rangeTriSwitch'
-          max='2'
-          min='0'
-          step='1'
-          inputMode='numeric'
-          list='rngticks'
-          defaultValue='0'
-          required
-          onChange={(e)=>console.log(e.target.value)} />
-          <datalist id="rngticks">
-            <option value="0" label="0"></option>
-            <option value="1" label="1"></option>
-            <option value="2" label="2"></option>
-          </datalist>
-         </label>
-         
       </div>
       
       {!noReq &&
@@ -225,26 +204,32 @@ const ChecklistItem = ({ index, m, maintData, doCheck, doSkip, work, setPhoto })
   
   let mK = Array.isArray(m);
   let txt = mK ? m[0] : m;
-  let chk = maintData.checklist.find( c => c.task === txt ) ? true : false;
+  let chk = maintData.checklist.find( c => c.task === txt );
+  let chkA = chk && !chk.skip ? true : false;
+  let chkB = chk?.skip ? true : false;
+  
+  useEffect( ()=> {
+    document.getElementById('notsk'+index).indeterminate = chkB;
+  },[chkB]);
   
   return(
     <div className='margin5 borderGray noCopy'>         
-      <span>
+      <span style={{marginInline:'5px 0'}}>
         <input
           id={'notsk'+index}
           type='checkbox'
           className='checkskip'
-          checked={chk}
-          onChange={(e)=>{doSkip(txt, !chk, index);!chk ?e.target.indeterminate = true : null;}}
+          checked={chkB}
+          onChange={(e)=>doSkip(txt, !chkB, chkA, index)}
           disabled={work === index}
         />
       </span>
-      <label htmlFor={'tsk'+index} className='beside'>
+      <label htmlFor={'tsk'+index} className='beside' style={{marginInline:'0 5px'}}>
         <input
           id={'tsk'+index}
           type='checkbox'
-          checked={chk}
-          onChange={()=>doCheck(txt, !chk, index)}
+          checked={chkA}
+          onChange={()=>doCheck(txt, !chkA, chkB, index)}
           disabled={work === index}
         />
         <i className='line15x'>{mK ? m[0] : m}</i>

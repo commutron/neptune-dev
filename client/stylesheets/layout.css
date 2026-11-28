@@ -530,6 +530,7 @@ main {
 .slidesNestedSlide {
   grid-area: slidesubarea;
   padding: 2vh 3vw;
+  /*scrollbar-gutter: stable;*/
 }
 
 .slidesMenu, .slidesNestedMenu {

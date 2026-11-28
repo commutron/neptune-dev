@@ -125,34 +125,69 @@ Meteor.methods({
     }
   },
   
-  serveCheck(mtId, task, isDone) {
+  serveCheck(mtId, task, isDone, pass) {
     if( Roles.userIsInRole(Meteor.userId(), 'active') ) {
-      if(isDone) {
-        MaintainDB.update({_id: mtId}, {
-          $push: {
-            checklist: {
-              task: task,
-              time: new Date(),
-              who: Meteor.userId()
+      if(pass) {
+        MaintainDB.update({_id: mtId, 'checklist.task': task}, {
+          $set: {
+            'checklist.$.skip': false,
+            'checklist.$.time': new Date(),
+            'checklist.$.who' : Meteor.userId(),
             }
-          },
-          $set : {
-            status: 'complete',
-            doneAt: new Date()
-          }
         });
-        return true;
       }else{
         MaintainDB.update({_id: mtId},{
           $push: {
             checklist: {
               task: task,
               time: new Date(),
-              who: Meteor.userId()
+              who: Meteor.userId(),
+              skip: undefined
           }
         }});
-        return true;
       }
+      if(isDone) {
+        MaintainDB.update({_id: mtId}, {
+          $set : {
+            status: 'complete',
+            doneAt: new Date()
+          }
+        });
+      }
+      return true;
+    }
+  },
+  
+  serveSkipCheck(mtId, task, isDone, exists) {
+    if( Roles.userIsInRole(Meteor.userId(), 'active') ) {
+      if(exists) {
+        MaintainDB.update({_id: mtId, 'checklist.task': task}, {
+          $set: {
+            'checklist.$.skip': true,
+            'checklist.$.time': new Date(),
+            'checklist.$.who' : Meteor.userId(),
+            }
+        });
+      }else{
+        MaintainDB.update({_id: mtId},{
+          $push: {
+            checklist: {
+              task: task,
+              time: new Date(),
+              who: Meteor.userId(),
+              skip: true
+          }
+        }});
+      }
+      if(isDone) {
+        MaintainDB.update({_id: mtId}, {
+          $set : {
+            status: 'complete',
+            doneAt: new Date()
+          }
+        });
+      }
+      return true;
     }
   },
   

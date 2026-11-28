@@ -10,7 +10,7 @@ import EquipSlide from '/client/views/equipment/EquipSlide';
 
 const EquipLayout = ({ 
   equipData, maintainData,
-  app, users, liveUsers,
+  app, users, user, liveUsers,
   isRO, isDebug, brancheS, specify 
 }) => {
   
@@ -108,6 +108,8 @@ const EquipLayout = ({
               issues={issues}
               app={app}
               brancheS={brancheS}
+              user={user}
+              liveUsers={liveUsers}
             />
           }
           defaultSlide={defaultSlide}

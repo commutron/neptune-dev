@@ -31,32 +31,32 @@ const GroupTops = ({ groupId, alias })=> {
     `;
   
   const trendIcon =  trend === false ?
-    <n-fa0><i className='fas fa-spinner fa-spin'></i></n-fa0> :
+    <n-fa0><i className='fas fa-spinner fa-spin fa-sm'></i></n-fa0> :
     trend === 'up' ?
-      <n-fa1><i className='fas fa-arrow-up greenT'></i></n-fa1> :
+      <n-fa1><i className='fas fa-arrow-up fa-sm'></i></n-fa1> :
     trend === 'down' ?
-      <n-fa2><i className='fas fa-arrow-down redT'></i></n-fa2> :
-    <n-fa3><i className='fas fa-minus'></i></n-fa3>;
+      <n-fa2><i className='fas fa-arrow-down fa-sm'></i></n-fa2> :
+    <n-fa3><i className='fas fa-minus fa-sm'></i></n-fa3>;
         
   return(
     <div className='centreRow vmarginhalf' title={title}>
       
       <NumStatBox
-        number={total !== false ? `${total}%` : <n-fa0><i className='fas fa-spinner fa-spin'></i></n-fa0>}
+        number={total !== false ? `${total}%` : <n-fa0><i className='fas fa-spinner fa-spin fa-sm'></i></n-fa0>}
         name='On Time'
         title=""
         borderColour="rgb(46, 204, 113)"
       />
       
       <NumStatBox
-        number={avgPf !== false ? avgPf > 0 ? '+'+avgPf : avgPf : <n-fa1><i className='fas fa-spinner fa-spin'></i></n-fa1>}
+        number={avgPf !== false ? avgPf > 0 ? '+'+avgPf : avgPf : <n-fa1><i className='fas fa-spinner fa-spin fa-sm'></i></n-fa1>}
         name='Performance'
         title=""
         borderColour="var(--amethyst)"
       />
       
       <NumStatBox
-        number={avgNC !== false ? avgNC : <n-fa2><i className='fas fa-spinner fa-spin'></i></n-fa2>}
+        number={avgNC !== false ? avgNC : <n-fa2><i className='fas fa-spinner fa-spin fa-sm'></i></n-fa2>}
         name='NonCon Rate'
         title=""
         borderColour="var(--alizarin)"
@@ -67,7 +67,7 @@ const GroupTops = ({ groupId, alias })=> {
         name='Trending'
         title={`Metrics are trending ${trend || 'flat'}.\nTrend is a messure of the 3 other stats.`}
         borderColour={
-          !trend || trend == 'flat' ? 'black' : 
+          !trend || trend == 'flat' ? 'var(--asbestos)' : 
           trend == 'down' ? 'var(--alizarin)' : 'var(--emerald)'}
       />
       

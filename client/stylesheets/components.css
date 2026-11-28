@@ -181,19 +181,29 @@ n-timeline-item:last-child n-timeline-marker:after {
 /*}*/
 
 .dashNumBox {
-  min-width: 8vmin;
+  display: flex;
+  flex-flow: column;
+  place-content: center stretch;
+  min-width: clamp(60px, 8vmin, 80px);
   max-width: 250px;
-  min-height: 8vmin;
-  font-size: 4vmin;
+  min-height: clamp(60px, 8vmin, 80px);
+  font-size: clamp(24px, 4vmin, 40px);
   border: none;
-  border-radius: 0.25vmin;
-  padding: 1vmin 1.5vmin;
-  margin: 0 0.5vmin;
+  border-radius: 0.20vmax;
+  padding: 0;
+  margin: 0.5vmax;
   text-align: center;
 }
+.dashNumBox div {
+  background-color: var(--kpiColor, rgb(149,165,166));
+  background-color: color-mix(in srgb, var(--kpiColor, rgb(149,165,166)) 75%, white);
+  padding: 0.5vmax 1.5vmax 0.25vmax 1.5vmax;
+  border-radius: inherit;
+}
 .dashNumBox p {
-  font-size: 1.75vmin;
+  font-size: clamp(12px, 1.75vmin, 20px);
   margin: 0;
+  padding: 0.25vmax 1.5vmax 0.25vmax 1.5vmax;
 }
 .dashNumBox, .kpiStat {
   background-color: color-mix(in srgb, var(--kpiColor, rgb(149,165,166)) 50%, white);
@@ -204,6 +214,7 @@ n-timeline-item:last-child n-timeline-marker:after {
   border: 1px solid var(--kpiColor, rgb(149,165,166));
   margin: 5px 0;
   color: black;
+  border-radius: 0.20vmax;
 }
 .kpiStat, .keyData {
   min-height: calc(var(--vert_border)*4);
@@ -212,7 +223,6 @@ n-timeline-item:last-child n-timeline-marker:after {
   display: grid;
   grid-auto-columns: minmax(4vmax, max-content) 1fr;
   grid-auto-flow: column;
-  /*max-height: 5dvh;*/
   max-height: min-content;
   width: clamp(100px, 100%, 250px);
   line-height: 1;
@@ -223,6 +233,8 @@ n-timeline-item:last-child n-timeline-marker:after {
   text-wrap: pretty;
   overflow: hidden;
   cursor: default;
+  border-radius: 0.20vmax;
+  background-color: color-mix(in srgb, var(--kpiColor, rgb(149,165,166)) 75%, white);
   /*border-bottom: 1px inset var(--kpiColor);*/
 }
 .keyData div {
@@ -231,6 +243,7 @@ n-timeline-item:last-child n-timeline-marker:after {
   display: flex;
   place-content: center;
   place-items: center;
+  border-radius: inherit;
 }
 .keyData div:first-child {
   background-color: var(--kpiColor, rgb(149,165,166));
@@ -239,7 +252,6 @@ n-timeline-item:last-child n-timeline-marker:after {
   width: 100%;
 }
 .keyData div:nth-child(2) {
-  background-color: color-mix(in srgb, var(--kpiColor, rgb(149,165,166)) 75%, white);
   font-size: clamp(13px, 1.75dvmin, 16px);
 }
 .kpiStat:has(> div) > .keyData {
@@ -481,65 +493,4 @@ n-timeline-item:last-child n-timeline-marker:after {
   border-color: transparent;
   background-color: transparent;
   cursor: pointer;
-}
-
-.rangeTriSwitch {
-  
-}
-/*********** Baseline, reset styles ***********/
-.rangeTriSwitch {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-  width: 4.5rem;
-  border: 0;
-}
-
-/******** Chromium  ********/
-.rangeTriSwitch::-webkit-slider-runnable-track {
-  background-color: white;
-  border-radius: 3px;
-  border: 1px solid var(--silver);
-  height: 1.5rem;
-  background-image: linear-gradient(
-  to right,
-  var(--wetasphalt), var(--wetasphalt) 33%, 
-  var(--clouds) 33%, var(--clouds) 66%, 
-  var(--silver) 66%);
-  border: none;
-}
-/* slider thumb */
-.rangeTriSwitch::-webkit-slider-thumb {
-  -webkit-appearance: none; 
-  appearance: none;
-  margin-top: 0rem;
-  background-color: var(--neptuneColor);
-  border-radius: 3px;
-  height: 1.5rem;
-  width: 1.5rem;
-}
-
-/* Firefox */
-.rangeTriSwitch::-moz-range-track {
-  background-color: white;
-  border-radius: 3px;
-  border: 1px solid var(--silver);
-  height: 1.5rem;
-  background-image: linear-gradient(
-  to right,
-  var(--wetasphalt), var(--wetasphalt) 33%, 
-  var(--clouds) 33%, var(--clouds) 66%, 
-  var(--silver) 66%);
-  border: none;
-}
-
-.rangeTriSwitch::-moz-range-thumb {
-   -webkit-appearance: none; 
-  appearance: none;
-  margin-top: 0rem;
-  background-color: var(--neptuneColor);
-  border-radius: 3px;
-  height: 1.5rem;
-  width: 1.5rem;
 }

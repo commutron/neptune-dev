@@ -8,7 +8,7 @@ import React from 'react';
   };
   const bSty = {
     fontSize: '2em',
-    verticalAlign: 'bottom',
+    lineHeight: '1',
   };
   
   const sSty = {

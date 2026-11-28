@@ -33,8 +33,7 @@ const EquipSlide = ({
     <div className='section overscroll' key={eq.alias}>
       
       <div className='wide centreText'>
-        <h1 className='cap bigger'>{eq.equip}</h1>
-        
+          <h1 className='cap bigger'>{eq.equip}</h1>
         <hr className='vmargin' />
       </div>
       
@@ -42,12 +41,12 @@ const EquipSlide = ({
       <div className='wide rowWrapR'>
       
         <div className='centreRow'>
-          {!eq.hibernate &&
+          {true &&
             <EquipOnline
               id={eq._id}
               equip={eq.alias}
-              online={eq.online}
-              auth={isEqSup || isEdit}
+              online={eq.hibernate ? false : eq.online}
+              auth={eq.hibernate ? false : (isEqSup || isEdit)}
             />
           }
           
@@ -57,13 +56,6 @@ const EquipSlide = ({
             connect={!eq.hibernate}
             auth={isEqSup || isEdit}
           />
-          
-          {eq.fault ?
-            <div className='margin5'
-            ><n-fa0><i className='fa-solid fa-triangle-exclamation orangeT fa-2x fa-fw'></i></n-fa0>
-            <br /><small>Issues</small>
-            </div>
-          : null}
           
           <h3 className='spacehalf gapL cap'
           >{!eq.branchKey || eq.branchKey === 'false' ? 'Facility' : 
@@ -129,7 +121,10 @@ const EquipSlide = ({
       : null}
       
       <Tabs
-        tabs={['Nameplate', Pref.premaintain, Pref.eqissue]}
+        tabs={[
+          'Nameplate', Pref.premaintain, 
+          <span>{eq.fault ? <n-fa0><i className='fa-solid fa-triangle-exclamation orangeT fa-fw gapL'></i></n-fa0> :null}{Pref.eqissue}</span>
+        ]}
         wide={true}
         stick={false}
         hold={true}

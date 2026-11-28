@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Pref from '/public/pref.js';
 
 import EquipForm from '/client/components/forms/Equip/EquipForm';
-import NumBox from '/client/components/tinyUi/NumBox';
+import NumStatBox from '/client/components/charts/Dash/NumStatBox';
 import EqTimeReport from './EqTimeReport';
 
 import { FilterSelect } from '/client/components/smallUi/ToolBarTools';
@@ -10,36 +10,44 @@ import Tabs from '/client/components/smallUi/Tabs/Tabs';
 
 import CalWrap from './calendar/CalWrap';
 
-const Landing = ({ equipData, maintainData, issues, app, brancheS })=> {
+const Landing = ({ equipData, maintainData, issues, app, brancheS, user, liveUsers })=> {
   
-  const [ brKey, brKeySet ] = useState(null);
+  const [ brKey, brKeySet ] = useState(brancheS.find(b=> b.branch === user.defaultOverview)?.brKey || null);
+  
   const handleEqBr = (val)=> {
   	brKeySet(val === 'false' ? null : val === '0undefined' ? false : val);
   };
   
+  const ts = liveUsers.map( u => { return u?.engaged?.tTask || null }, []);
+  
   return(
     <div>
       <div className='wide rowWrap'>
-        <span className='rowWrap gapminC'>
-          <NumBox
-            num={equipData.filter( e => e.online && !e.hibernate ).length}
+        <span className='rowWrap'>
+          
+          <NumStatBox
+            number={equipData.filter( e => e.online && !e.hibernate ).length}
             name='Online'
-            color='greenT' 
+            borderColour="var(--nephritis)"
+            fontSize='24px'
           />
-          <NumBox
-            num={equipData.filter( e => !e.online && !e.hibernate ).length}
+          <NumStatBox
+            number={equipData.filter( e => !e.online && !e.hibernate ).length}
             name='Offline'
-            color='midnightBlueT' 
+            borderColour="oklab(0.36 -0.01 -0.04 / 0.7)"
+            fontSize='24px'
           />
-          <NumBox
-            num={equipData.filter( e => e.hibernate ).length}
+          <NumStatBox
+            number={equipData.filter( e => e.hibernate ).length}
             name={Pref.eqhib}
-            color='darkgrayT' 
+            borderColour="var(--asbestos)"
+            fontSize='24px'
           />
-          <NumBox
-            num={issues || 0}
+          <NumStatBox
+            number={issues || 0}
             name={`WIP ${Pref.eqissue}`}
-            color='orangeT' 
+            borderColour="var(--carrot)"
+            fontSize='24px'
           />
         </span>
         
@@ -82,15 +90,17 @@ const Landing = ({ equipData, maintainData, issues, app, brancheS })=> {
           tabcss='leftSlot'
           bodycss='autoSlot'>
         
-          <div className='autoGrid cardify twoDfill uspace vmarginhalf'>
-            {[...brancheS,{brKey: false,common: 'Facility'}].map( (br, ix)=> {
+          <div className='autoGrid cardify twoDfill uspace vmarginhalf' style={{gridAutoFlow:'dense'}}>
+            {[...brancheS,{brKey: false,common: 'Facility',branch: 'Facility'}].map( (br, ix)=> {
               const eqs = equipData.filter(e => e.branchKey === br.brKey && !e.nullify);
               if(eqs.length > 0) {
                 return(
                   <EqLandingCard
                     key={ix}
                     br={br}
+                    lv={ts.includes(br.branch)}
                     eqs={eqs}
+                    size={Math.max(1, Math.min(3, Math.abs(( eqs.length / equipData.length ) * 10 )))}
                   />
                 );
               }else{null}
@@ -109,35 +119,45 @@ const Landing = ({ equipData, maintainData, issues, app, brancheS })=> {
 
 export default Landing;
 
-const EqLandingCard = ({ br, eqs })=> {
-  
-  const onn = 'fa-solid fa-circle fa-fw greenT gapR';
-  const off = 'fa-solid fa-circle-minus fa-fw yellowT gapR';
-  const dis = 'fa-solid fa-circle-xmark fa-fw redT gapR';
-  const flt = 'fa-solid fa-triangle-exclamation fa-fw orangeT gapR';
-  const wrk = 'fa-regular fa-square-check fa-fw wetasphaltT gapR';
+const EqLandingCard = ({ br, lv, eqs, size })=> {
+
+  const ic = {
+    onn : 'fa-solid fa-circle fa-fw greenT gapR',
+    off : 'fa-solid fa-circle-minus fa-fw yellowT gapR',
+    dis : 'fa-solid fa-circle-xmark fa-fw redT gapR',
+    flt : 'fa-solid fa-triangle-exclamation fa-fw orangeT gapL',
+    wrk : 'fa-regular fa-square-check fa-fw wetasphaltT gapL',
+    eng : 'fa-solid fa-person-running fa-fw whiteT margin5'
+  };
+  const csty = {
+    backgroundColor: 'var(--nephritis)',
+    borderRadius: '50%',
+    marginLeft: '5px',
+    minHeight: '24px'
+  };
   
   return(
-    <div className='max400'>
+    <div className='max400' style={{gridRow: 'span ' + size}}>
       <span>
-        <h4 className='cap bottomLine'>
+        <h4 className='cap bottomLine comfort centre'>
           {br.common}
+          <span title='Active' style={csty} className='smaller beside'>{lv && <n-fa0><i className={ic.eng}></i></n-fa0>}</span>
           </h4>
       </span>
-      <dl className='cap flexSpace colNoWrap gapminR'>
+      <dl className='cap flexSpace colNoWrap gapminR overscroll'>
         {eqs.map( (eq, i)=>(
           <dd key={i} className='beside nomargin'>
-            { eq.hibernate ? <span title='Disconnected'><i className={dis}></i></span> :
-              eq.online ? <span title='Online'><i className={onn}></i></span> : 
-              <span title='Offline'><i className={off}></i></span>
+            { eq.hibernate ? <span title='Disconnected'><i className={ic.dis}></i></span> :
+              eq.online ? <span title='Online'><i className={ic.onn}></i></span> : 
+              <span title='Offline'><i className={ic.off}></i></span>
             }
             <button 
               className='line15x cap med leftText textAction flexSpace' 
               onClick={()=>FlowRouter.go("/equipment/" + eq.alias)}
             >{eq.alias}</button>
             {eq.fault ? 
-              <span title='WIP Issues'><i className={flt}></i></span> : 
-              <span title='Good Working Order'><i className={wrk}></i></span>
+              <span title='WIP Issues'><i className={ic.flt}></i></span> : 
+              <span title='Good Working Order'><i className={ic.wrk}></i></span>
             }
           </dd>
         ))}

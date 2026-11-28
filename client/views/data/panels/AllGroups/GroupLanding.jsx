@@ -2,7 +2,7 @@ import React, { useState, useEffect, Fragment } from 'react';
 import Pref from '/public/pref.js';
 
 import { MatchButton } from '/client/layouts/Models/Popover';
-import KpiStat from '/client/components/smallUi/StatusBlocks/KpiStat';
+import NumStatBox from '/client/components/charts/Dash/NumStatBox';
 import TrendLine from '/client/components/charts/Trends/TrendLine';
 import VariantNewList from '../../lists/VariantNewList';
 
@@ -27,20 +27,23 @@ const GroupLanding = ({
         
         <span className='flexSpace' />
         
-        <KpiStat
-          num={groupData.length}
+        <NumStatBox
+          number={groupData.length}
           name={Pref.group + 's'}
-          color='var(--peterriver)'
+          borderColour="var(--peterriver)"
+          fontSize='24px'
         />
-        <KpiStat
-          num={widgetData.length}
+        <NumStatBox
+          number={widgetData.length}
           name={Pref.widget + 's'}
-          color='var(--peterriver)'
+          borderColour="var(--peterriver)"
+          fontSize='24px'
         />
-        <KpiStat
-          num={variantData.length}
+        <NumStatBox
+          number={variantData.length}
           name={Pref.variants}
-          color='var(--peterriver)'
+          borderColour="var(--peterriver)"
+          fontSize='24px'
         />
 
       </div>
