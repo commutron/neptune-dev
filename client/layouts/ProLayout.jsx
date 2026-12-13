@@ -25,7 +25,7 @@ export const ProWrap = ({
 })=> {
 
   const [ expand, expandSet ] = useState( defaultWide || (Session.get('riverExpand') || false) );
-  console.log({expand});
+  
   const [ isFirst, isFirstSet ] = useState(false);
   const [ showVerifyState, showVerifySet ] = useState(false);
   const [ optionVerify, optionVerifySet ] = useState(false);
@@ -226,6 +226,7 @@ export const ProWrap = ({
         
           users={users}
           user={user}
+          canMulti={canMulti}
           eng={eng}
           app={app} 
         />

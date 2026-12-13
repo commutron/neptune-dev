@@ -31,7 +31,7 @@ const MainHistory = ({ maintData, sving, svqtTime, svData, isDebug })=>{
         </thead>
         <tbody>
           {(inpieces[pageState] || []).map( (m, ix)=> {
-            const frmt = pageState == 0 && ix == 0 ? 'dddd MMMM Do' : 'MMMM D YYYY';
+            const frmt = pageState == 0 && ix == 0 ? 'dddd MMMM D YYYY' : 'MMMM D YYYY';
             return(
               <tr key={ix}>
                 <td>{m.status || <em>{sving ? 'current' : 'next'}</em>}</td>

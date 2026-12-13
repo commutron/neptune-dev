@@ -112,18 +112,19 @@ export const CountDownNum = ({ dur, max, peers })=> {
     width: '25px'
   };
   
-  const seconds = tick.seconds();
-  let hr = Math.abs(Math.floor(tick.asHours()));
+  const neg = (tick.seconds() || tick.minutes()) < 0;
+  let hr = Math.abs( neg ? Math.ceil(tick.asHours()) : Math.floor(tick.asHours()));
   let min = (Math.abs(tick.minutes())).toString().padStart(2, 0);
-  let sec = (Math.abs(seconds)).toString().padStart(2, 0);
+  let sec = (Math.abs(tick.seconds())).toString().padStart(2, 0);
+
   
   return(
-    <span className={`beside ${seconds < 0 ? 'redT' : ''}`}>
+    <span className={`beside ${neg ? 'redT' : ''}`}>
       <div className='cssMiniRing' style={ringSty}></div>
       <n-num 
         data-tip={`${peers} people on this task`}
         class='liteTip'
-      >{`${seconds < 0 ? "-" : ""}${hr}:${min}:${sec}`}
+      >&nbsp;{`${neg ? "-" : ""}${hr}:${min}:${sec}`}
       </n-num><span className='nomargin'>&nbsp;remaining</span>
     </span>
   );

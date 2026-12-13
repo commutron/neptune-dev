@@ -1,4 +1,5 @@
-import React, { Fragment, useState, useEffect } from 'react';
+import React, { Fragment, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import './style.css';
 import Pref from '/public/pref.js';
 import TideFormLock from '/client/components/tide/TideFormLock';
@@ -10,17 +11,45 @@ import ShortAdd from '/client/components/riverX/ShortAdd';
 import { addTideArrayDuration } from '/client/utility/WorkTimeCalc.js';
 import { CountDownNum, TimeString } from '/client/components/smallUi/ClockString';
 
+const isSupported = typeof window !== 'undefined' && 'documentPictureInPicture' in window;
+
+function useDocumentPiP() {
+  const [pipWindow, setPipWindow] = useState(null);
+  
+  const openPiP = useCallback(async () => {
+    if (!isSupported || window.documentPictureInPicture.window) return;
+    
+    const win = await window.documentPictureInPicture.requestWindow({width:'250',height:'200'});
+
+    // copy in all styles
+    [...document.styleSheets].forEach((styleSheet) => {
+      const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
+      const style = document.createElement('style');
+      style.textContent = cssRules;
+      win.document.head.appendChild(style);
+    });
+    
+    win.addEventListener('pagehide', () => setPipWindow(null), { once: true });
+    setPipWindow(win);
+  }, []);
+
+  return { pipWindow, openPiP };
+}
+function PiPWindow({ pipWindow, children }) {
+  return createPortal(children, pipWindow.document.body);
+}
+
 const XFormBar = ({ 
   b, srs, item, rapIs, radioactive,
   brancheS, 
   timeOpen, ncTypesCombo, 
   action, showVerifyState, handleVerify, 
-  user, eng, app, users
+  user, canMulti, eng, app, users
 })=> {
   
   const [ show, showSet ] = useState('QT');
   
-  useEffect( ()=> { showSet('QT') }, [eng.qtKey]);
+  useEffect( ()=> showSet('QT'), [eng.qtKey]);
     
   const showBatch = b && srs && b.completed === false;
   const showFall = b && !srs && b.completed === false;
@@ -101,15 +130,16 @@ const XFormBar = ({
           />
         : null}
         
-        {timeOpen && show === 'QT' ?
-          <QtStatus 
-            batchData={b} 
-            seriesData={srs}
-            app={app}
-            users={users}
-            eng={eng}
-          />
-        : null}
+        <QtStatus 
+          inlineBar={timeOpen && show === 'QT'}
+          batchData={b} 
+          seriesData={srs}
+          app={app}
+          users={users}
+          eng={eng}
+          canMulti={canMulti}
+        />
+        
         </TideFormLock>
       </div>
     </div>
@@ -243,7 +273,13 @@ const ToggleButton = ({
   );
 };
 
-const QtStatus = ({ batchData, seriesData, app, users, eng })=> {
+const QtStatus = ({ inlineBar, batchData, seriesData, app, users, eng, canMulti })=> {
+  
+  useEffect( ()=> { 
+    return () => {
+      window.documentPictureInPicture?.window?.close();
+    };
+  }, [eng.qtKey]);
   
   let qt = app.qtTasks.find( q => q.qtKey === eng.qtKey );
   
@@ -272,18 +308,42 @@ const QtStatus = ({ batchData, seriesData, app, users, eng })=> {
     justifyContent: 'space-evenly'
   };
   
+  const { pipWindow, openPiP } = canMulti ? useDocumentPiP() : [null, null];
+
   return(
-    <div className='actionForm' style={sty}>
-      <span className='liteTip line1x noCopy cap centreText' data-tip={qt.subTasks.join(',\n')}>Qt: {qt.qtTask}</span>
+    <Fragment>
+      {inlineBar &&
+        <div className='actionForm' style={sty}>
+          <span className='liteTip line1x noCopy cap centreText' data-tip={qt.subTasks.join(',\n')}>Qt: {qt.qtTask}</span>
+          
+          <span className='line1x noCopy centreRow centreText gapminC'
+            >{TimeString(bq ? bq[1] : 0, 'minutes', 'h:mm')} {`${qt.fixed ? 'per ' + Pref.XBatch : 'per item'}`}</span>
+          
+          <span className={`line1x noCopy centreRow gapminC`}
+          >{bq ? 
+            <CountDownNum dur={remain} max={max} peers={pr} /> : 
+            <n-num>0:00:00 remaining</n-num>
+          }</span>
+          
+          {canMulti &&
+            <button onClick={()=>openPiP()} className='miniAction nLineHover'
+            >Popout</button>
+          }
+        </div>
+      }
+      {canMulti && pipWindow ? (
+        <PiPWindow pipWindow={pipWindow}>
+          <div className='colNoWrap centreRow whiteT medBig'>
+            <h4 className='centre'>{batchData.batch} Task Time</h4>
+            <div className='liteTip line1x noCopy cap centreText vmarginhalf' data-tip={qt.subTasks.join(',\n')}>Qt: {qt.qtTask}</div>
       
-      <span className='line1x noCopy centreRow centreText gapminC'
-        >{TimeString(bq ? bq[1] : 0, 'minutes', 'h:mm')} {`${qt.fixed ? 'per ' + Pref.XBatch : 'per item'}`}</span>
+            <div className='line1x noCopy centreRow centreText gapminC vmarginhalf'
+            >{TimeString(bq ? bq[1] : 0, 'minutes', 'h:mm')} {`${qt.fixed ? 'per ' + Pref.XBatch : 'per item'}`}</div>
       
-      <span className={`line1x noCopy centreRow gapminC`}
-      >{bq ? 
-        <CountDownNum dur={remain} max={max} peers={pr} /> : 
-        <n-num>0:00:00 remaining</n-num>
-      }</span>
-    </div>
+            <div className='vmarginhalf'><CountDownNum dur={remain} max={max} peers={pr} /></div>
+          </div>
+        </PiPWindow>
+      ) : null}
+    </Fragment>
   );
 };
