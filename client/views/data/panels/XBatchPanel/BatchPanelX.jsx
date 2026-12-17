@@ -1,4 +1,5 @@
 import React, { Fragment } from 'react';
+import moment from 'moment';
 import Pref from '/public/pref.js';
 import CreateTag from '/client/components/tinyUi/CreateTag';
 import Tabs from '/client/components/smallUi/Tabs/Tabs';
@@ -63,6 +64,26 @@ const BatchPanelX = ({
     }
   }
   
+  const syncQTime = ()=> {
+    const flow = widgetData.flows.find( w=> w.flowKey === b.river );
+    const fAt = flow && flow.updatedAt;
+    const qtArray = flow && flow.qtTime ? flow.qtTime : [];
+      
+    if(fAt && qtArray) {
+      if (window.confirm(`Quoted Time stops syncing with the process flow when the Work Order is 'Not Live'. Do you want to sync the flow updated: ${moment(fAt).format('hh:mm a MMM D YYYY')}`)) {
+        Meteor.apply('updateRiverQuoteTime', [ b._id, b.river ],
+        {wait: true},
+        (error, reply)=> {
+          if(reply) {
+            window.confirm('QT TIme Updated');
+          }else{
+            window.confirm('Problem! QT TIme Not Updated');
+          }
+        });
+      }
+    }
+  };
+  
   const debugTrace = (kyd)=> {
       const method = kyd === 'river' ? 'syncRiver' :
                      kyd === 'rebuid' ? 'rebuildOneTrace' :
@@ -82,6 +103,7 @@ const BatchPanelX = ({
   const accessR = Roles.userIsInRole(Meteor.userId(), 'run');
   const accessE = Roles.userIsInRole(Meteor.userId(), 'edit');
   const accessQ = Roles.userIsInRole(Meteor.userId(), 'qa');
+  const accessS = !b.live && Roles.userIsInRole(Meteor.userId(), 'sales');
   
   const canEdt = (isOpen || isDebug) && (accessE || accessR); 
   const canSrs = isOpen && (!seriesData || seriesData.items.length < 1) && accessR;
@@ -247,6 +269,15 @@ const BatchPanelX = ({
             icon='fa-solid fa-flag-checkered'
             lock={!canImp}
           />
+          
+          {accessS ?
+            <MatchButton 
+              title='Update Quoted Flow Times'
+              text='Sync QT Time'
+              icon='fa-solid fa-sync'
+              doFunc={()=>syncQTime()}
+            />
+          : null}
           
           {isDebug || accessR || accessQ ?
             <MatchButton 

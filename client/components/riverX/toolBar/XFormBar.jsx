@@ -206,6 +206,7 @@ const FormToggles = ({
             check={show === 'S'}
             change={()=>showSet( 'S' )}
             icon='fa-solid fa-triangle-exclamation fa-fw'
+            adj='up-1'
             color='butYellow'
           />;
           
@@ -235,7 +236,7 @@ const FormToggles = ({
 const ToggleButton = ({ 
   id, type, title, 
   check, change, lock, 
-  icon, color, spec 
+  icon, adj, color, spec 
 })=> {
 
   const lblsty = {
@@ -268,7 +269,7 @@ const ToggleButton = ({
         checked={check}
         onChange={change}
         disabled={lock}
-      /><span key={'icon'+id} style={svgsty}><i className={icon}></i></span>
+      /><span key={'icon'+id} style={svgsty}><i className={icon} data-fa-transform={adj || ''}></i></span>
     </label>
   );
 };

@@ -610,6 +610,35 @@ Meteor.methods({
       return false;
     }
   },
+  updateRiverQuoteTime(batchId, riverId) {
+    try{
+      const accessKey = Meteor.user().orgKey;
+      if(Roles.userIsInRole(Meteor.userId(), 'sales')) {
+        const widget = WidgetDB.findOne({'flows.flowKey': riverId},{
+          fields:{'flows':{ $elemMatch: { 'flowKey': riverId }}}
+        });
+        const flow = widget && widget.flows && widget.flows[0];
+        const qtArray = flow && flow.qtTime ? flow.qtTime : [];
+      
+        if(qtArray) {
+          XBatchDB.update({_id: batchId, orgKey: accessKey}, {
+            $set : {
+              updatedAt: new Date(),
+      			  updatedWho: Meteor.userId(),
+              quoteTimeCycles: qtArray
+            }});
+          // {import} syncQtTotal(accessKey, batchId)
+          return true;
+        }else{
+          return false;
+        }
+      }else{
+        return false;
+      }
+    }catch (err) {
+      throw new Meteor.Error(err);
+    }
+  },
   
   syncRiver(batchId) {
     const accessKey = Meteor.user().orgKey;

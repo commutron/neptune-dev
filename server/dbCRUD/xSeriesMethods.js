@@ -341,7 +341,10 @@ Meteor.methods({
       {fields: {'shortfall':1}}
     );
     const double = srs.shortfall.find( x => 
-                      x.partNum === partNum && x.serial === serial );
+                      x.partNum === partNum && 
+                      x.serial === serial &&
+                      x.refs.some(i=> refs.includes(i))
+                    );
                       
     if(!Meteor.userId() || double) { return false }else{
       XSeriesDB.update({_id: seriesId, orgKey: Meteor.user().orgKey}, {

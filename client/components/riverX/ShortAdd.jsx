@@ -22,6 +22,10 @@ const ShortAdd = ({ seriesId, serial, units, pastPN, pastRF, user })=> {
         if(user.shFocusReset) {
           document.getElementById('lookup').focus();
         }
+        this.partNum.value = '';
+        this.shRefs.value = '';
+        this.comm.value = '';
+        this.goShAdd.disabled = false;
       }else{
         toast.warn("Part Number is already recorded.", {
           position: toast.POSITION.BOTTOM_CENTER,
